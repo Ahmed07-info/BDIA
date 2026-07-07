@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — GestCert Khénifra{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block breadcrumb %}Accueil / Vue d'ensemble{% endblock %}
+
+{% block topbar_actions %}
+<a href="/dashboard/" class="btn btn-gold" target="_blank">📊 Dashboard BI</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card green">
+        <div class="stat-icon">👤</div>
+        <div class="stat-value">{{ stats.total_enseignants }}</div>
+        <div class="stat-label">Enseignants</div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ stats.total_certificats }}</div>
+        <div class="stat-label">Certificats</div>
+    </div>
+    <div class="stat-card gold">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ stats.total_jours }}</div>
+        <div class="stat-label">Jours enregistrés</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-value">{{ stats.absences }}</div>
+        <div class="stat-label">Absences non justifiées</div>
+    </div>
+    <div class="stat-card" style="border-left:4px solid #D97706;">
+        <div class="stat-icon" style="background:#FEF3C7;font-size:20px;">⏳</div>
+        <div class="stat-value" style="color:#D97706;">{{ stats.en_attente }}</div>
+        <div class="stat-label">En attente</div>
+    </div>
+    <div class="stat-card" style="border-left:4px solid #10B981;">
+        <div class="stat-icon" style="background:#D1FAE5;font-size:20px;">✅</div>
+        <div class="stat-value" style="color:#065F46;">{{ stats.valides }}</div>
+        <div class="stat-label">Validés</div>
+    </div>
+    <div class="stat-card" style="border-left:4px solid #EF4444;">
+        <div class="stat-icon" style="background:#FEE2E2;font-size:20px;">❌</div>
+        <div class="stat-value" style="color:#991B1B;">{{ stats.rejetes }}</div>
+        <div class="stat-label">Rejetés</div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <!-- DERNIÈRES OPÉRATIONS -->
+    <div class="card">
+        <div class="card-header">
+            <h3>🕐 Derniers certificats</h3>
+            <a href="/certificats" class="btn btn-ghost btn-sm">Voir tout</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>PPR</th>
+                        <th>Enseignant</th>
+                        <th>Type</th>
+                        <th>Début</th>
+                        <th>Durée</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for c in recent %}
+                {% set type_map = {
+                  'Certificat de maladie':  ('badge-maladie','🏥'),
+                  'Congé maternité':        ('badge-maternite','👶'),
+                  'Congé paternel':        ('badge-paternel','👨‍👶'),
+                  'Congé personnel':        ('badge-personnel','🏖️'),
+                  'Absence non justifiée':  ('badge-absence','⚠️')
+                } %}
+                {% set cls, icon = type_map.get(c.type_certificat, ('badge-absence','❓')) %}
+                <tr>
+                    <td style="font-family:monospace;font-size:12px;color:var(--green);font-weight:700;">{{ c.ppr }}</td>
+                    <td>
+                        <a href="/enseignants/{{ c.enseignant_id }}/fiche"
+                           style="font-weight:600;color:var(--gray-900);text-decoration:none;">
+                            {{ c.prenom }} {{ c.nom }}
+                        </a>
+                    </td>
+                    <td><span class="badge {{ cls }}">{{ icon }}</span></td>
+                    <td style="font-family:monospace;font-size:11px;">{{ c.date_debut }}</td>
+                    <td>
+                        {% if c.duree_jours %}
+                        <span style="font-family:monospace;font-weight:700;font-size:12px;color:var(--green-dark);">{{ c.duree_jours }}j</span>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align:center;color:var(--gray-500);padding:32px;">
+                        Aucun certificat enregistré
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ACTIONS RAPIDES -->
+    <div class="card">
+        <div class="card-header"><h3>📌 Actions rapides</h3></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <a href="/enseignants" class="btn btn-primary" style="justify-content:center;">
+                👤 Gérer les enseignants
+            </a>
+            <a href="/certificats" class="btn btn-ghost" style="justify-content:center;">
+                📋 Voir tous les certificats
+            </a>
+            <a href="/dashboard/" target="_blank" class="btn btn-gold" style="justify-content:center;">
+                📊 Ouvrir le Dashboard BI
+            </a>
+
+            <div style="margin-top:8px;padding:16px;background:var(--green-light);border-radius:9px;border-left:4px solid var(--green);">
+                <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:8px;">Types de certificats gérés</div>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                    {% for label, icon in [
+                        ('Certificat de maladie','🏥'),
+                        ('Congé maternité','👶'),
+                        ('Congé paternel','👨‍👶'),
+                        ('Congé personnel','🏖️'),
+                        ('Absence non justifiée','⚠️')
+                    ] %}
+                    <div style="font-size:12px;color:var(--green-dark);">{{ icon }} {{ label }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

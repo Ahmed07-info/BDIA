@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion — GestCert Khénifra</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;min-height:100vh;display:flex;background:#f0f4f8}
+.left{flex:1;background:linear-gradient(135deg,#1A1A14 0%,#005a29 60%,#00843D 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 40px;color:white;position:relative;overflow:hidden}
+.left::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.left-content{position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;align-items:center}
+.brand-logo{width:80px;height:80px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:white;font-family:monospace;margin-bottom:28px;}
+.flag-stripe{display:flex;height:4px;width:120px;margin:0 auto 28px;border-radius:2px;overflow:hidden}
+.flag-stripe div{flex:1}.s1{background:#C1121F}.s2{background:#00843D}
+.left h1{font-size:36px;font-weight:900;line-height:1.15;margin-bottom:14px}
+.left h1 span{color:#C9A84C}
+.left p{font-size:14px;opacity:.75;max-width:320px;line-height:1.7}
+.right{width:460px;display:flex;flex-direction:column;justify-content:center;padding:60px 44px;background:white}
+.logo-area{margin-bottom:34px;text-align:center}
+.logo-area .ministry{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:#7A7A72;margin-bottom:6px}
+.logo-area h2{font-size:22px;font-weight:800;color:#1A1A14}
+.logo-area span{font-size:12px;color:#00843D;display:block;margin-top:4px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3A3A34;margin-bottom:6px}
+.form-group input{width:100%;padding:11px 14px;border:1.5px solid #EAEAE6;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:15px;outline:none;transition:border-color .15s}
+.form-group input:focus{border-color:#00843D;box-shadow:0 0 0 3px rgba(0,132,61,.1)}
+.btn-submit{width:100%;padding:13px;background:#00843D;color:white;border:none;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-submit:hover{background:#005a29}
+.link-row{text-align:center;margin-top:18px;font-size:13px;color:#7A7A72}
+.link-row a{color:#00843D;font-weight:600;text-decoration:none}
+.flash{padding:10px 14px;border-radius:7px;margin-bottom:16px;font-size:14px}
+.flash.error{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}
+.flash.success{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="left-content">
+    <div class="left-logo" style="width:220px;background:white;border-radius:12px;padding:10px;margin-bottom:28px;box-shadow:0 8px 32px rgba(0,0,0,.35)"><img src="/static/logo.jpg" style="width:100%;display:block" alt="Logo DPENSPS"></div>
+    <div class="flag-stripe"><div class="s1"></div><div class="s2"></div></div>
+    <h1>Bienvenue dans<br>votre <span>espace privé</span></h1>
+    <p>Système de gestion des certificats médicaux des enseignants — DPENSPS Khénifra</p>
+  </div>
+</div>
+<div class="right">
+  <div class="logo-area">
+    <img src="/static/logo.jpg" style="width:90px;border-radius:8px;margin-bottom:10px;border:1px solid #EAEAE6;display:block;margin-left:auto;margin-right:auto" alt="Logo">
+    <div class="ministry">🇲🇦 Ministère de l'Éducation Nationale</div>
+    <h2>GestCert</h2>
+    <span>Système de gestion des certificats — Khénifra</span>
+  </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% endwith %}
+  <form method="post">
+    <div class="form-group">
+      <label>Adresse e-mail</label>
+      <input type="email" name="email" placeholder="vous@exemple.ma" required autofocus>
+    </div>
+    <div class="form-group">
+      <label>Mot de passe</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </div>
+    <button class="btn-submit" type="submit">CONNEXION</button>
+  </form>
+  <div class="link-row">
+    Pas encore de compte ? <a href="/register">Créer un compte</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Utilisateur — GestCert Khénifra</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;min-height:100vh;display:flex;background:#F5F5F3;}
+
+/* LEFT PANEL — Orange/User */
+.left{
+  flex:1;
+  background:linear-gradient(145deg,#EA580C 0%,#F97316 50%,#FB923C 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 40px;color:white;position:relative;overflow:hidden;
+}
+.circle-deco{
+  position:absolute;width:500px;height:500px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.12);
+}
+.circle-deco:nth-child(1){width:600px;height:600px;top:-150px;right:-200px;}
+.circle-deco:nth-child(2){width:300px;height:300px;bottom:-80px;left:-60px;}
+
+.left-content{position:relative;z-index:1;text-align:center;max-width:380px;}
+.user-icon{font-size:64px;margin-bottom:20px;display:block;filter:drop-shadow(0 4px 16px rgba(0,0,0,.2));}
+.badge-user{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);
+  padding:6px 16px;border-radius:20px;font-size:11px;color:white;
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:24px;
+}
+.left h1{font-size:36px;font-weight:900;line-height:1.15;margin-bottom:16px;}
+.left p{font-size:14px;opacity:.85;line-height:1.8;max-width:320px;margin:0 auto;}
+
+.features{margin-top:32px;display:flex;flex-direction:column;gap:10px;}
+.feature{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);
+  padding:10px 16px;border-radius:8px;font-size:13px;
+}
+.feature-icon{font-size:18px;flex-shrink:0;}
+
+/* RIGHT PANEL */
+.right{
+  width:460px;display:flex;flex-direction:column;justify-content:center;
+  padding:60px 48px;background:white;position:relative;
+}
+.right::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,#F97316,#EA580C);
+}
+
+.back-link{
+  display:inline-flex;align-items:center;gap:6px;color:#7A7A72;
+  font-size:12px;text-decoration:none;margin-bottom:32px;transition:color .15s;
+}
+.back-link:hover{color:#F97316;}
+
+.logo-area{margin-bottom:32px;}
+.space-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#FFF7ED;color:#EA580C;
+  padding:5px 12px;border-radius:6px;font-size:11px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  border:1px solid #FED7AA;margin-bottom:12px;
+}
+.logo-area h2{font-size:26px;font-weight:900;color:#1A1A14;margin-bottom:4px;}
+.logo-area p{font-size:13px;color:#7A7A72;}
+
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#3A3A34;margin-bottom:7px;}
+.form-group input{
+  width:100%;padding:12px 14px;
+  border:1.5px solid #EAEAE6;border-radius:8px;
+  font-family:'Tajawal',sans-serif;font-size:15px;
+  outline:none;transition:border-color .15s,box-shadow .15s;
+  background:white;color:#1A1A14;
+}
+.form-group input:focus{border-color:#F97316;box-shadow:0 0 0 3px rgba(249,115,22,.1);}
+
+.btn-submit{
+  width:100%;padding:13px;
+  background:#F97316;color:white;
+  border:none;border-radius:8px;
+  font-family:'Tajawal',sans-serif;font-size:15px;font-weight:800;
+  cursor:pointer;transition:all .2s;margin-top:4px;
+  letter-spacing:1px;text-transform:uppercase;
+}
+.btn-submit:hover{background:#EA580C;transform:translateY(-1px);box-shadow:0 6px 20px rgba(249,115,22,.3);}
+
+.flash{padding:10px 14px;border-radius:7px;margin-bottom:16px;font-size:13px;}
+.flash.error{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;}
+.flash.success{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;}
+
+.welcome-note{
+  margin-top:20px;padding:12px 14px;
+  background:#FFF7ED;border-radius:7px;
+  font-size:12px;color:#7A7A72;text-align:center;
+  border:1px solid #FED7AA;direction:rtl;
+}
+
+@media(max-width:800px){
+  body{flex-direction:column;}
+  .left{padding:40px 24px;min-height:220px;}
+  .left h1{font-size:26px;}
+  .features{display:none;}
+  .right{width:100%;padding:32px 24px;}
+}
+</style>
+</head>
+<body>
+
+<div class="left">
+  <div class="circle-deco"></div>
+  <div class="circle-deco"></div>
+  <div class="left-content">
+    <span class="user-icon">👤</span>
+    <div class="badge-user">✨ Espace Personnel</div>
+    <h1>Espace<br>Utilisateur</h1>
+    <p>Bienvenue dans votre espace personnel. Consultez et gérez les certificats médicaux des enseignants.</p>
+    <div class="features">
+      <div class="feature"><span class="feature-icon">📋</span> Consultation des certificats</div>
+      <div class="feature"><span class="feature-icon">👤</span> Fiches enseignants</div>
+      <div class="feature"><span class="feature-icon">➕</span> Saisie des certificats</div>
+    </div>
+  </div>
+</div>
+
+<div class="right">
+  <a href="/espace" class="back-link">← Retour au choix d'espace</a>
+
+  <div class="logo-area">
+    <img src="/static/logo.jpg" style="width:90px;border-radius:8px;margin-bottom:10px;border:1px solid #EAEAE6;display:block;margin-left:auto;margin-right:auto" alt="Logo">
+    <div class="space-badge">👤 Espace Utilisateur</div>
+    <h2>Connexion</h2>
+    <p>Entrez vos identifiants pour accéder à votre espace.</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% endwith %}
+
+  <form method="post">
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" placeholder="vous@exemple.ma" required autofocus>
+    </div>
+    <div class="form-group">
+      <label>Mot de passe</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </div>
+    <button class="btn-submit" type="submit">ACCÉDER À MON ESPACE</button>
+  </form>
+
+  <div style="text-align:center;margin-top:16px;font-size:12px;color:#7A7A72;">
+    Pas encore de compte ? <a href="/register" style="color:#F97316;font-weight:700;">Créer un compte</a>
+  </div>
+
+  
+</div>
+
+</body>
+</html>

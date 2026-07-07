@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Mon Profil — GestCert{% endblock %}
+{% block page_title %}Mon Profil Administrateur{% endblock %}
+{% block breadcrumb %}Accueil / Administration / Mon Profil{% endblock %}
+
+{% block content %}
+
+<!-- Info compte -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <h3>👤 Informations du compte</h3>
+    <span class="badge" style="background:#FEF3C7;color:#92400E;">👑 Administrateur</span>
+  </div>
+  <div class="card-body" style="padding:24px;">
+    <div style="display:flex;align-items:center;gap:20px;">
+      <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#C9A84C,#a88838);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:white;flex-shrink:0;">
+        {{ user.nom[0].upper() }}
+      </div>
+      <div>
+        <div style="font-size:20px;font-weight:700;color:var(--gray-900);">{{ user.nom }}</div>
+        <div style="font-size:14px;color:var(--gray-500);font-family:monospace;margin-top:2px;">{{ user.email }}</div>
+        <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:var(--green-light);color:var(--green-dark);font-weight:600;">
+            ● Compte actif
+          </span>
+          {% if user.totp_verified %}
+          <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:#D1FAE5;color:#065F46;font-weight:600;">
+            ✅ 2FA activé
+          </span>
+          {% endif %}
+          <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:var(--gray-100);color:var(--gray-700);">
+            Créé le {{ user.created_at[:10] if user.created_at else '—' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    {% if user.email == 'admin@gestcert.ma' %}
+    <div style="margin-top:20px;padding:12px 16px;background:#FFFBEB;border:1px solid #FCD34D;border-radius:8px;font-size:13px;color:#92400E;display:flex;gap:10px;align-items:flex-start;">
+      <span style="font-size:18px;">⚠️</span>
+      <div>
+        <strong>Compte administrateur par défaut détecté.</strong><br>
+        Pour des raisons de sécurité, veuillez modifier l'email et le mot de passe par défaut avant de mettre l'application en production.
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+  <!-- Modifier Email -->
+  <div class="card">
+    <div class="card-header">
+      <h3>✉️ Modifier l'adresse e-mail</h3>
+    </div>
+    <div class="card-body" style="padding:24px;">
+      <form method="post" action="/admin/profile/email">
+        <div class="form-grid" style="gap:16px;">
+          <div class="form-group">
+            <label>Nouvel e-mail</label>
+            <input type="email" name="email" value="{{ user.email }}" required
+                   placeholder="nouveau@email.ma"
+                   style="font-family:monospace;">
+          </div>
+          <div class="form-group">
+            <label>Mot de passe actuel (confirmation)</label>
+            <input type="password" name="password" required
+                   placeholder="Entrez votre mot de passe pour confirmer">
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              ✉️ Mettre à jour l'e-mail
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modifier Mot de passe -->
+  <div class="card">
+    <div class="card-header">
+      <h3>🔒 Modifier le mot de passe</h3>
+    </div>
+    <div class="card-body" style="padding:24px;">
+      <form method="post" action="/admin/profile/password">
+        <div class="form-grid" style="gap:16px;">
+          <div class="form-group">
+            <label>Mot de passe actuel</label>
+            <input type="password" name="old_password" required
+                   placeholder="Votre mot de passe actuel">
+          </div>
+          <div class="form-group">
+            <label>Nouveau mot de passe</label>
+            <input type="password" name="new_password" required minlength="8"
+                   placeholder="Minimum 8 caractères"
+                   id="newPw" oninput="checkStrength(this.value)">
+            <!-- Barre de force -->
+            <div style="height:4px;border-radius:4px;background:var(--gray-100);margin-top:4px;overflow:hidden;">
+              <div id="strengthBar" style="height:100%;width:0%;border-radius:4px;transition:all .3s;"></div>
+            </div>
+            <div id="strengthLabel" style="font-size:11px;color:var(--gray-500);margin-top:2px;"></div>
+          </div>
+          <div class="form-group">
+            <label>Confirmer le nouveau mot de passe</label>
+            <input type="password" name="new_password2" required minlength="8"
+                   placeholder="Répétez le nouveau mot de passe"
+                   id="confirmPw" oninput="checkMatch()">
+            <div id="matchMsg" style="font-size:11px;margin-top:2px;"></div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              🔒 Mettre à jour le mot de passe
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- Conseil sécurité -->
+<div class="card" style="margin-top:20px;">
+  <div class="card-header"><h3>🛡️ Conseils de sécurité</h3></div>
+  <div class="card-body" style="padding:20px 24px;">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:13px;">
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <span style="font-size:20px;">🔑</span>
+        <div><strong>Mot de passe fort</strong><br><span style="color:var(--gray-500);">Utilisez au moins 12 caractères, avec majuscules, chiffres et symboles.</span></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <span style="font-size:20px;">📱</span>
+        <div><strong>2FA activé</strong><br><span style="color:var(--gray-500);">Votre authentification à deux facteurs est {% if user.totp_verified %}bien activée ✅{% else %}non configurée ⚠️{% endif %}.</span></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <span style="font-size:20px;">🔄</span>
+        <div><strong>Changement régulier</strong><br><span style="color:var(--gray-500);">Changez votre mot de passe tous les 3 à 6 mois.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function checkStrength(pw) {
+  const bar = document.getElementById('strengthBar');
+  const lbl = document.getElementById('strengthLabel');
+  let score = 0;
+  if (pw.length >= 8)  score++;
+  if (pw.length >= 12) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    {w:'0%',  c:'', t:''},
+    {w:'20%', c:'#EF4444', t:'Très faible'},
+    {w:'40%', c:'#F97316', t:'Faible'},
+    {w:'60%', c:'#EAB308', t:'Moyen'},
+    {w:'80%', c:'#22C55E', t:'Fort'},
+    {w:'100%',c:'#00843D', t:'Très fort'},
+  ];
+  const l = levels[score] || levels[0];
+  bar.style.width = l.w; bar.style.background = l.c;
+  lbl.textContent = l.t; lbl.style.color = l.c;
+}
+function checkMatch() {
+  const pw  = document.getElementById('newPw').value;
+  const pw2 = document.getElementById('confirmPw').value;
+  const msg = document.getElementById('matchMsg');
+  if (!pw2) { msg.textContent = ''; return; }
+  if (pw === pw2) { msg.textContent = '✅ Les mots de passe correspondent'; msg.style.color = 'var(--green)'; }
+  else            { msg.textContent = '❌ Les mots de passe ne correspondent pas'; msg.style.color = 'var(--red)'; }
+}
+</script>
+{% endblock %}

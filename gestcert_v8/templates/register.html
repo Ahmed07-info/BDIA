@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Créer un compte — GestCert Khénifra</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;min-height:100vh;display:flex;background:#f0f4f8}
+
+/* LEFT */
+.left{flex:1;background:linear-gradient(135deg,#1A1A14 0%,#005a29 60%,#00843D 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 40px;color:white}
+.left-logo{width:220px;background:white;border-radius:12px;padding:10px;margin-bottom:28px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.left-logo img{width:100%;display:block}
+.left-title{font-size:30px;font-weight:900;text-align:center;line-height:1.25;margin-bottom:10px}
+.left-title span{color:#C9A84C}
+.left-sub{font-size:13px;opacity:.75;text-align:center;max-width:280px;line-height:1.7}
+.flag-strip{display:flex;height:4px;width:100px;border-radius:2px;overflow:hidden;margin:22px auto 0}
+.flag-strip div{flex:1}.s1{background:#C1121F}.s2{background:#00843D}
+
+/* RIGHT */
+.right{width:520px;display:flex;flex-direction:column;justify-content:center;padding:48px 44px;background:white;overflow-y:auto}
+
+/* Top bar */
+.top-bar{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo-small{height:56px;border-radius:8px;border:1px solid #EAEAE6}
+
+h2{font-size:20px;font-weight:800;color:#1A1A14;margin-bottom:4px}
+.subtitle{font-size:12px;color:#00843D;margin-bottom:24px}
+
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3A3A34;margin-bottom:5px}
+.form-group input{width:100%;padding:11px 14px;border:1.5px solid #EAEAE6;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:15px;outline:none;transition:border-color .15s}
+.form-group input:focus{border-color:#00843D;box-shadow:0 0 0 3px rgba(0,132,61,.1)}
+.btn-submit{width:100%;padding:13px;background:#00843D;color:white;border:none;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:6px}
+.btn-submit:hover{background:#005a29}
+.link-row{text-align:center;margin-top:16px;font-size:13px;color:#7A7A72}
+.link-row a{color:#00843D;font-weight:600;text-decoration:none}
+.flash{padding:10px 14px;border-radius:7px;margin-bottom:14px;font-size:14px}
+.flash.error{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}
+.flash.success{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0}
+
+@media(max-width:800px){
+  body{flex-direction:column}
+  .left{padding:40px 24px;min-height:200px}
+  .right{width:100%;padding:32px 24px}
+}
+</style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left">
+  <div class="left-logo">
+    <img src="/static/logo.jpg" alt="Logo DPENSPS Khénifra">
+  </div>
+  <div class="left-title">Créer un<br><span>compte</span></div>
+  <div class="left-sub">Rejoignez la plateforme de gestion des certificats médicaux — DPENSPS Khénifra</div>
+  <div class="flag-strip"><div class="s1"></div><div class="s2"></div></div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+
+  <!-- Top bar : logo + titre -->
+  <div class="top-bar">
+    <img src="/static/logo.jpg" alt="Logo" class="logo-small">
+    <div>
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:2px;color:#7A7A72;margin-bottom:3px">🇲🇦 Ministère de l'Éducation Nationale</div>
+      <div style="font-size:15px;font-weight:800;color:#1A1A14">GestCert — Khénifra</div>
+    </div>
+  </div>
+
+  <h2>Créer un compte</h2>
+  <div class="subtitle">Inscription à la plateforme de gestion des certificats médicaux</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% endwith %}
+
+  <form method="post" id="registerForm">
+    <input type="hidden" name="role" value="user">
+
+    <!-- CHAMPS -->
+    <div class="form-group">
+      <label>Nom complet</label>
+      <input type="text" name="nom" placeholder="Mohamed Alami" required autofocus>
+    </div>
+    <div class="form-group">
+      <label>Adresse e-mail</label>
+      <input type="email" name="email" placeholder="vous@exemple.ma" required>
+    </div>
+    <div class="form-group">
+      <label>Mot de passe (minimum 8 caractères)</label>
+      <input type="password" name="password" placeholder="••••••••" required minlength="8">
+    </div>
+    <div class="form-group">
+      <label>Confirmer le mot de passe</label>
+      <input type="password" name="password2" placeholder="••••••••" required>
+    </div>
+
+    <button class="btn-submit" type="submit">CRÉER MON COMPTE</button>
+  </form>
+
+  <div class="link-row">
+    Déjà un compte ? <a href="/login">Se connecter</a>
+  </div>
+</div>
+
+<script></script>
+</body>
+</html>

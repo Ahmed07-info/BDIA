@@ -1,0 +1,7 @@
+{% set statut_map = {
+  'En cours': 'badge-encours',
+  'Approuvé': 'badge-approuve',
+  'Refusé': 'badge-refuse',
+  'Terminé': 'badge-termine'
+} %}
+<span class="badge {{ statut_map.get(c.statut, 'badge-encours') }}">{{ c.statut }}</span>

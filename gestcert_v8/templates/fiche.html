@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Fiche {{ ens.prenom }} {{ ens.nom }} — GestCert{% endblock %}
+{% block page_title %}Fiche enseignant{% endblock %}
+{% block breadcrumb %}Accueil / Enseignants / {{ ens.prenom }} {{ ens.nom }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="/enseignants" class="btn btn-ghost">← Retour</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start;">
+
+    <!-- PROFIL -->
+    <div class="card">
+        <div class="card-body" style="text-align:center;padding:36px 24px;">
+            <div style="width:76px;height:76px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px;">👤</div>
+            <div style="font-weight:900;font-size:18px;line-height:1.3;">{{ ens.prenom }}<br>{{ ens.nom }}</div>
+            <div style="font-family:monospace;font-size:14px;color:var(--green);font-weight:700;margin:10px 0 0;">PPR : {{ ens.ppr }}</div>
+            <div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Depuis le {{ ens.created_at[:10] }}</div>
+
+            <div style="margin-top:24px;background:var(--gray-50);border-radius:10px;padding:18px;">
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--gray-500);margin-bottom:6px;">Total jours enregistrés</div>
+                <div style="font-size:40px;font-weight:900;font-family:monospace;color:var(--red);">{{ total_jours }}</div>
+            </div>
+
+            <div style="margin-top:14px;background:var(--green-light);border-radius:10px;padding:14px;">
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--green-dark);margin-bottom:6px;">Nombre de certificats</div>
+                <div style="font-size:32px;font-weight:900;font-family:monospace;color:var(--green-dark);">{{ certs|length }}</div>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%;margin-top:20px;justify-content:center;"
+                    onclick="openModal('modal-add-cert')">➕ Ajouter un certificat</button>
+        </div>
+    </div>
+
+    <!-- HISTORIQUE -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📋 Historique des certificats</h3>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type de certificat</th>
+                        <th>Date début</th>
+                        <th>Date fin</th>
+                        <th>Durée</th>
+                        <th>Remarques</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for c in certs %}
+                {% set type_map = {
+                  'Certificat de maladie':  ('badge-maladie','🏥'),
+                  'Congé maternité':        ('badge-maternite','👶'),
+                  'Congé paternel':        ('badge-paternel','👨‍👶'),
+                  'Congé personnel':        ('badge-personnel','🏖️'),
+                  'Absence non justifiée':  ('badge-absence','⚠️')
+                } %}
+                {% set cls, icon = type_map.get(c.type_certificat, ('badge-absence','❓')) %}
+                <tr>
+                    <td><span class="badge {{ cls }}">{{ icon }} {{ c.type_certificat }}</span></td>
+                    <td style="font-family:monospace;font-size:12px;">{{ c.date_debut }}</td>
+                    <td style="font-family:monospace;font-size:12px;">{{ c.date_fin or '—' }}</td>
+                    <td style="text-align:center;">
+                        {% if c.duree_jours %}
+                        <span style="background:var(--green-light);color:var(--green-dark);padding:2px 10px;border-radius:12px;font-family:monospace;font-weight:700;font-size:13px;">{{ c.duree_jours }}j</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td style="font-size:12px;color:var(--gray-500);">{{ c.remarques or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align:center;padding:36px;color:var(--gray-500);">
+                        Aucun certificat pour cet enseignant.
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL AJOUTER CERTIFICAT -->
+<div class="modal-overlay" id="modal-add-cert">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>📝 Certificat — {{ ens.prenom }} {{ ens.nom }}</h3>
+            <button class="modal-close" onclick="closeModal('modal-add-cert')">×</button>
+        </div>
+        <form method="post" action="/certificats/ajouter">
+        <input type="hidden" name="enseignant_id" value="{{ ens.id }}">
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Type de certificat *</label>
+                    <select name="type_certificat" required>
+                        <option value="">— Sélectionner —</option>
+                        {% for t in types %}
+                        <option value="{{ t }}">{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-grid form-grid-2">
+                    <div class="form-group">
+                        <label>Date de début *</label>
+                        <input type="date" name="date_debut" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date de fin</label>
+                        <input type="date" name="date_fin">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Remarques</label>
+                    <textarea name="remarques" rows="3" placeholder="Observations, notes..."></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('modal-add-cert')">Annuler</button>
+            <button type="submit" class="btn btn-primary">✅ Enregistrer</button>
+        </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

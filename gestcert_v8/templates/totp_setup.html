@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configurer l'authentificateur — GestCert</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;min-height:100vh;background:linear-gradient(135deg,#1A1A14 0%,#003d1a 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:white;border-radius:16px;width:100%;max-width:500px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.header{text-align:center;margin-bottom:32px}
+.header .icon{font-size:48px;margin-bottom:12px}
+.header h1{font-size:24px;font-weight:800;color:#1A1A14;margin-bottom:6px}
+.header p{font-size:14px;color:#7A7A72;line-height:1.6}
+.steps{background:#F0FDF4;border-radius:10px;padding:20px;margin-bottom:28px;border-left:4px solid #00843D}
+.steps h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#00843D;margin-bottom:12px}
+.steps ol{padding-left:18px;font-size:13px;color:#3A3A34;line-height:2}
+.qr-area{text-align:center;margin-bottom:24px}
+.qr-area img{border:3px solid #EAEAE6;border-radius:10px;padding:8px;background:white}
+.secret-box{background:#F9FAFB;border-radius:8px;padding:12px 16px;text-align:center;margin-bottom:24px;border:1px dashed #D1D5DB}
+.secret-box .label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#9CA3AF;margin-bottom:4px}
+.secret-box code{font-family:monospace;font-size:16px;font-weight:700;color:#1A1A14;letter-spacing:3px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#3A3A34;margin-bottom:6px}
+.form-group input{width:100%;padding:13px 14px;border:1.5px solid #EAEAE6;border-radius:8px;font-family:monospace;font-size:24px;letter-spacing:8px;text-align:center;outline:none;transition:border-color .15s}
+.form-group input:focus{border-color:#00843D;box-shadow:0 0 0 3px rgba(0,132,61,.1)}
+.btn{width:100%;padding:13px;background:#00843D;color:white;border:none;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:16px;font-weight:700;cursor:pointer}
+.btn:hover{background:#005a29}
+.flash{padding:10px 14px;border-radius:7px;margin-bottom:16px;font-size:14px}
+.flash.error{background:#FEE2E2;color:#991B1B}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header"><img src="/static/logo.jpg" alt="Logo" style="width:80px;border-radius:8px;margin-bottom:12px;border:1px solid #EAEAE6;display:block;margin-left:auto;margin-right:auto">
+    <div class="icon">🔐</div>
+    <h1>Configurer l'authentificateur</h1>
+    <p>Scannez le QR code avec Google Authenticator, Authy, ou toute application TOTP compatible.</p>
+  </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% endwith %}
+  <div class="steps">
+    <h3>📱 Étapes</h3>
+    <ol>
+      <li>Ouvrez <strong>Google Authenticator</strong> (ou Authy)</li>
+      <li>Appuyez sur <strong>+</strong> puis <strong>Scanner un QR code</strong></li>
+      <li>Scannez le code ci-dessous</li>
+      <li>Entrez le code à 6 chiffres généré</li>
+    </ol>
+  </div>
+  <div class="qr-area">
+    <img src="data:image/png;base64,{{ qr_b64 }}" alt="QR Code TOTP" width="220" height="220">
+  </div>
+  <div class="secret-box">
+    <div class="label">Clé manuelle (si scan impossible)</div>
+    <code>{{ secret }}</code>
+  </div>
+  <form method="post">
+    <input type="hidden" name="secret" value="{{ secret }}">
+    <div class="form-group">
+      <label>Code de vérification (6 chiffres)</label>
+      <input type="text" name="code" maxlength="6" pattern="\d{6}" placeholder="000000" required autofocus autocomplete="off">
+    </div>
+    <button class="btn" type="submit">✅ Valider et accéder</button>
+  </form>
+</div>
+</body>
+</html>

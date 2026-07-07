@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Certificats — GestCert{% endblock %}
+{% block page_title %}Gestion des Certificats{% endblock %}
+{% block breadcrumb %}Accueil / Certificats{% endblock %}
+
+{% block topbar_actions %}
+<a href="/export/excel" class="btn btn-ghost" style="display:inline-flex;align-items:center;gap:6px;">
+  <span>📥</span> Exporter Excel
+</a>
+<button class="btn btn-primary" onclick="openModal('modal-add-cert')">➕ Nouveau certificat</button>
+{% endblock %}
+
+{% block content %}
+<!-- FILTRES -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-body" style="padding:16px 24px;">
+        <form method="get" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+            <div class="form-group" style="flex:1;min-width:180px;">
+                <label>Recherche enseignant</label>
+                <input name="search" placeholder="Nom, PPR..." value="{{ search }}">
+            </div>
+            <div class="form-group" style="flex:1;min-width:200px;">
+                <label>Type de certificat</label>
+                <select name="type">
+                    <option value="">— Tous les types —</option>
+                    {% for t in types %}
+                    <option value="{{ t }}" {% if type_filter==t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="flex:1;min-width:160px;">
+                <label>Statut</label>
+                <select name="statut">
+                    <option value="">— Tous les statuts —</option>
+                    {% for s in statuts %}
+                    <option value="{{ s }}" {% if statut_filter==s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
+            <a href="/certificats" class="btn btn-ghost">Réinitialiser</a>
+        </form>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+    <div class="card-header">
+        <h3>📋 Certificats — {{ certificats|length }} résultat(s)</h3>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>PPR</th>
+                    <th>Enseignant</th>
+                    <th>Type de certificat</th>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                    <th>Durée (jours)</th>
+                    <th>Remarques</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for c in certificats %}
+            {% set type_map = {
+              'Certificat de maladie':  ('badge-maladie','🏥'),
+              'Congé maternité':        ('badge-maternite','👶'),
+              'Congé paternel':        ('badge-paternel','👨‍👶'),
+              'Congé personnel':        ('badge-personnel','🏖️'),
+              'Absence non justifiée':  ('badge-absence','⚠️')
+            } %}
+            {% set cls, icon = type_map.get(c.type_certificat, ('badge-absence','❓')) %}
+            <tr>
+                <td style="font-family:monospace;font-size:11px;color:var(--gray-300);">{{ c.id }}</td>
+                <td><span style="font-family:monospace;font-weight:700;color:var(--green);font-size:12px;">{{ c.ppr }}</span></td>
+                <td>
+                    <a href="/enseignants/{{ c.enseignant_id }}/fiche"
+                       style="font-weight:700;text-decoration:none;color:var(--gray-900);">
+                        {{ c.prenom }} {{ c.nom }}
+                    </a>
+                </td>
+                <td><span class="badge {{ cls }}">{{ icon }} {{ c.type_certificat }}</span></td>
+                <td style="font-family:monospace;font-size:12px;">{{ c.date_debut }}</td>
+                <td style="font-family:monospace;font-size:12px;">{{ c.date_fin or '—' }}</td>
+                <td style="text-align:center;">
+                    {% if c.duree_jours %}
+                    <span style="background:var(--green-light);color:var(--green-dark);padding:2px 10px;border-radius:12px;font-family:monospace;font-weight:700;font-size:13px;">{{ c.duree_jours }}j</span>
+                    {% else %}—{% endif %}
+                </td>
+                <td style="font-size:12px;color:var(--gray-500);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    {{ c.remarques or '—' }}
+                </td>
+                <td>
+                    {% if c.statut == 'En attente' %}
+                    <span class="badge badge-encours">⏳ En attente</span>
+                    {% elif c.statut == 'Validé' %}
+                    <span class="badge badge-approuve">✅ Validé</span>
+                    {% else %}
+                    <span class="badge badge-refuse">❌ Rejeté</span>
+                    {% endif %}
+                </td>
+                <td style="white-space:nowrap;">
+                    <div style="display:flex;gap:5px;align-items:center;">
+                    <form method="post" action="/certificats/{{ c.id }}/statut" style="display:inline;">
+                        <select name="statut" onchange="this.form.submit()" style="padding:4px 6px;border-radius:5px;border:1px solid #ddd;font-size:12px;cursor:pointer;">
+                            {% for s in statuts %}
+                            <option value="{{ s }}" {% if c.statut==s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    {% if current_user and current_user['role'] == 'admin' %}
+                    <form method="post" action="/certificats/{{ c.id }}/supprimer"
+                          onsubmit="return confirm('Supprimer ce certificat ?')" style="display:inline;">
+                        <button class="btn btn-danger btn-sm">🗑️</button>
+                    </form>
+                    {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="11" style="text-align:center;padding:48px;color:var(--gray-500);">
+                    Aucun certificat trouvé.
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL AJOUTER CERTIFICAT -->
+<div class="modal-overlay" id="modal-add-cert">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>📝 Nouveau certificat</h3>
+            <button class="modal-close" onclick="closeModal('modal-add-cert')">×</button>
+        </div>
+        <form method="post" action="/certificats/ajouter">
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Enseignant *</label>
+                    <select name="enseignant_id" required>
+                        <option value="">— Sélectionner un enseignant —</option>
+                        {% for e in enseignants %}
+                        <option value="{{ e.id }}">{{ e.ppr }} — {{ e.prenom }} {{ e.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type de certificat *</label>
+                    <select name="type_certificat" required>
+                        <option value="">— Sélectionner —</option>
+                        {% for t in types %}
+                        <option value="{{ t }}">{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-grid form-grid-2">
+                    <div class="form-group">
+                        <label>Date de début *</label>
+                        <input type="date" name="date_debut" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date de fin</label>
+                        <input type="date" name="date_fin">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Remarques</label>
+                    <textarea name="remarques" rows="3" placeholder="Observations, notes..."></textarea>
+                </div>
+            </div>
+            <p style="font-size:12px;color:var(--gray-500);margin-top:10px;">
+                💡 La durée en jours est calculée automatiquement si les deux dates sont renseignées.
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('modal-add-cert')">Annuler</button>
+            <button type="submit" class="btn btn-primary">✅ Enregistrer</button>
+        </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

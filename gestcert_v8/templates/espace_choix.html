@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choix de l'espace — GestCert Khénifra</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    background: #f5f0e8;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.header-logo {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg,#00843D,#005a29);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    color: white;
+    font-family: monospace;
+    flex-shrink: 0;
+}
+
+.header-text { text-align: center; }
+.header-text .title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1A1A14;
+    line-height: 1.6;
+}
+.header-text .sub {
+    font-size: 10px;
+    color: #7A7A72;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.greeting {
+    text-align: center;
+    margin-bottom: 48px;
+}
+.greeting h1 {
+    font-size: 28px;
+    font-weight: 900;
+    color: #1A1A14;
+    margin-bottom: 8px;
+}
+.greeting h1 span { color: #00843D; }
+.greeting p {
+    font-size: 14px;
+    color: #7A7A72;
+}
+
+.cards {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    max-width: 860px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.card {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 40px 48px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.25s ease, filter 0.25s ease;
+    overflow: hidden;
+    min-height: 360px;
+}
+
+.card:hover { transform: scale(1.02); filter: brightness(1.05); z-index: 1; }
+
+.card-admin {
+    background: linear-gradient(135deg, #4B5563 0%, #374151 60%, #1F2937 100%);
+}
+.card-user {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 60%, #C2410C 100%);
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+.card-img-wrap {
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    border: 5px solid rgba(255,255,255,0.35);
+    overflow: hidden;
+    margin-bottom: 28px;
+    background: rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    transition: border-color 0.25s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+.card:hover .card-img-wrap { border-color: rgba(255,255,255,0.7); }
+.card-img-wrap .icon-big { font-size: 72px; line-height: 1; }
+
+.card-label {
+    position: relative;
+    z-index: 1;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(4px);
+    border-radius: 8px;
+    padding: 12px 28px;
+    text-align: center;
+}
+.card-label .title {
+    font-size: 17px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+}
+.card-label .subtitle {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.5px;
+}
+
+.card-arrow {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    color: rgba(255,255,255,0.5);
+    font-size: 22px;
+    z-index: 1;
+    transition: transform 0.2s, color 0.2s;
+}
+.card:hover .card-arrow { transform: translateX(4px); color: white; }
+
+.divider {
+    width: 3px;
+    background: rgba(255,255,255,0.25);
+    align-self: stretch;
+    flex-shrink: 0;
+}
+
+.footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 11px;
+    color: #9CA3AF;
+}
+.footer strong { color: #00843D; }
+
+.card-locked-visual {
+    cursor: not-allowed;
+    pointer-events: none;
+    position: relative;
+}
+.lock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.62);
+    backdrop-filter: blur(3px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    gap: 8px;
+    padding: 20px;
+    text-align: center;
+}
+.lock-icon { font-size: 44px; }
+.lock-msg { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.9); }
+
+@media (max-width: 640px) {
+    .cards { flex-direction: column; max-width: 360px; }
+    .divider { width: auto; height: 3px; }
+    .card { min-height: 260px; padding: 40px 24px 36px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-logo" style="background:white;border:1px solid #eee;overflow:hidden;padding:3px"><img src="/static/logo.jpg" style="width:100%;height:100%;object-fit:contain;display:block" alt="Logo"></div>
+    <div class="header-text">
+        <div class="title">
+            Royaume du Maroc — Ministère de l'Éducation Nationale<br>
+            Direction Provinciale de l'Éducation Nationale — Khénifra
+        </div>
+        <div class="sub">GestCert — Système de gestion des certificats médicaux</div>
+    </div>
+    <div class="header-logo" style="background:linear-gradient(135deg,#C1121F,#8b0a14);">🇲🇦</div>
+</header>
+
+<main class="main">
+    <div class="greeting">
+        <h1>Bienvenue, <span>{{ current_user['nom'] }}</span> 👋</h1>
+        <p>Choisissez votre espace pour continuer</p>
+    </div>
+
+    <div class="cards">
+
+        {% if current_user['role'] == 'admin' %}
+        <a href="{{ url_for('espace_admin_login') }}" class="card card-admin">
+            <div class="card-img-wrap">
+                <span class="icon-big">👑</span>
+            </div>
+            <div class="card-label">
+                <div class="title">Espace Administrateur</div>
+                <div class="subtitle">Gestion complète — exports, dashboard, utilisateurs</div>
+            </div>
+            <div class="card-arrow">→</div>
+        </a>
+        {% else %}
+        <div class="card card-admin card-locked-visual">
+            <div class="lock-overlay">
+                <div class="lock-icon">🔒</div>
+                <div class="lock-msg">Réservé aux Administrateurs</div>
+            </div>
+            <div class="card-img-wrap" style="opacity:.3;filter:grayscale(1)">
+                <span class="icon-big">👑</span>
+            </div>
+            <div class="card-label" style="opacity:.3">
+                <div class="title">Espace Administrateur</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="divider"></div>
+
+        {% if current_user['role'] == 'user' %}
+        <a href="{{ url_for('espace_user_login') }}" class="card card-user">
+            <div class="card-img-wrap">
+                <span class="icon-big">👤</span>
+            </div>
+            <div class="card-label">
+                <div class="title">Espace Utilisateur</div>
+                <div class="subtitle">Consultation & saisie des certificats</div>
+            </div>
+            <div class="card-arrow">→</div>
+        </a>
+        {% else %}
+        <div class="card card-user card-locked-visual">
+            <div class="lock-overlay">
+                <div class="lock-icon">🔒</div>
+                <div class="lock-msg">Réservé aux Utilisateurs</div>
+            </div>
+            <div class="card-img-wrap" style="opacity:.3;filter:grayscale(1)">
+                <span class="icon-big">👤</span>
+            </div>
+            <div class="card-label" style="opacity:.3">
+                <div class="title">Espace Utilisateur</div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</main>
+
+<footer class="footer">
+    <strong>GestCert</strong> — Système de gestion des certificats médicaux &nbsp;|&nbsp; DPENSPS Khénifra &nbsp;|&nbsp; © {{ now.year }}
+</footer>
+
+</body>
+</html>

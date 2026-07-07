@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vérification — GestCert</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;min-height:100vh;background:linear-gradient(135deg,#1A1A14 0%,#003d1a 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:white;border-radius:16px;width:100%;max-width:420px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+h1{font-size:24px;font-weight:800;color:#1A1A14;margin-bottom:8px}
+p{font-size:14px;color:#7A7A72;margin-bottom:28px;line-height:1.6}
+.email-badge{background:#F0FDF4;border:1px solid #A7F3D0;color:#065F46;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;display:inline-block;margin-bottom:24px}
+.form-group input{width:100%;padding:16px 14px;border:1.5px solid #EAEAE6;border-radius:8px;font-family:monospace;font-size:28px;letter-spacing:10px;text-align:center;outline:none;transition:border-color .15s;margin-bottom:16px}
+.form-group input:focus{border-color:#00843D;box-shadow:0 0 0 3px rgba(0,132,61,.1)}
+.btn{width:100%;padding:13px;background:#00843D;color:white;border:none;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:16px;font-weight:700;cursor:pointer}
+.btn:hover{background:#005a29}
+.back{display:block;margin-top:18px;font-size:13px;color:#7A7A72;text-decoration:none}
+.back:hover{color:#00843D}
+.flash{padding:10px 14px;border-radius:7px;margin-bottom:16px;font-size:14px}
+.flash.error{background:#FEE2E2;color:#991B1B}
+.hint{font-size:12px;color:#9CA3AF;margin-top:14px}
+/* Setup key section */
+.divider{display:flex;align-items:center;gap:10px;margin:20px 0;color:#9CA3AF;font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#EAEAE6}
+.key-toggle{background:none;border:none;color:#00843D;font-size:13px;cursor:pointer;font-family:'Tajawal',sans-serif;text-decoration:underline;padding:0}
+.key-box{display:none;background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:10px;padding:16px;margin-top:14px;text-align:center}
+.key-label{font-size:11px;color:#6B7280;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.key-value{font-family:monospace;font-size:15px;letter-spacing:3px;color:#065F46;word-break:break-all;font-weight:700;background:white;border:1px solid #D1FAE5;border-radius:6px;padding:10px;margin-bottom:10px}
+.copy-btn{background:#00843D;color:white;border:none;border-radius:6px;padding:7px 18px;font-size:13px;font-family:'Tajawal',sans-serif;cursor:pointer;font-weight:600}
+.copy-btn:hover{background:#005a29}
+.copy-ok{color:#00843D;font-size:12px;margin-top:6px;display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div style="font-size:56px;margin-bottom:16px">📱</div>
+  <h1>Vérification en 2 étapes</h1>
+  <p>Entrez le code à 6 chiffres généré par votre application d'authentification.</p>
+  <div class="email-badge">🔒 {{ user['email'] }}</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% endwith %}
+
+  <form method="post">
+    <div class="form-group">
+      <input type="text" name="code" maxlength="6" pattern="\d{6}" placeholder="000000" required autofocus autocomplete="off">
+    </div>
+    <button class="btn" type="submit">VÉRIFIER</button>
+  </form>
+  <div class="hint">⏱️ Le code change toutes les 30 secondes</div>
+
+  <div class="divider">ou</div>
+  <button class="key-toggle" type="button" onclick="toggleKey()">🔑 Afficher ma clé de configuration</button>
+
+  <div class="key-box" id="keyBox">
+    <div class="key-label">Clé de configuration (Setup Key)</div>
+    <div class="key-value" id="keyVal">{{ secret }}</div>
+    <button class="copy-btn" onclick="copyKey()">📋 Copier la clé</button>
+    <div class="copy-ok" id="copyOk">✅ Clé copiée !</div>
+    <p style="font-size:11px;color:#6B7280;margin-top:10px;margin-bottom:0">
+      Entrez cette clé manuellement dans votre application d'authentification si vous ne pouvez pas scanner le QR code.
+    </p>
+  </div>
+
+  <a href="/login" class="back">← Retour à la connexion</a>
+</div>
+<script>
+function toggleKey(){
+  var b=document.getElementById('keyBox');
+  var t=document.querySelector('.key-toggle');
+  if(b.style.display==='block'){
+    b.style.display='none';
+    t.textContent='🔑 Afficher ma clé de configuration';
+  } else {
+    b.style.display='block';
+    t.textContent='🔒 Masquer la clé';
+  }
+}
+function copyKey(){
+  var key=document.getElementById('keyVal').textContent.trim();
+  navigator.clipboard.writeText(key).then(function(){
+    var ok=document.getElementById('copyOk');
+    ok.style.display='block';
+    setTimeout(function(){ok.style.display='none';},2000);
+  });
+}
+</script>
+</body>
+</html>

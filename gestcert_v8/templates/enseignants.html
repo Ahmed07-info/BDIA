@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Enseignants — GestCert{% endblock %}
+{% block page_title %}Gestion des Enseignants{% endblock %}
+{% block breadcrumb %}Accueil / Enseignants{% endblock %}
+
+{% block topbar_actions %}
+<form class="search-bar" method="get">
+    <input name="search" placeholder="🔍 PPR, nom, prénom..." value="{{ search }}">
+    <button class="btn btn-ghost btn-sm" type="submit">Rechercher</button>
+</form>
+<button class="btn btn-primary" onclick="openModal('modal-add-ens')">➕ Ajouter enseignant</button>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>👥 Liste des enseignants — {{ enseignants|length }} enregistré(s)</h3>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>PPR</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Date d'ajout</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for e in enseignants %}
+            <tr>
+                <td><span style="font-family:monospace;font-weight:700;color:var(--green);font-size:13px;">{{ e.ppr }}</span></td>
+                <td style="font-weight:700;">{{ e.nom }}</td>
+                <td>{{ e.prenom }}</td>
+                <td style="font-family:monospace;font-size:11px;color:var(--gray-500);">{{ e.created_at[:10] }}</td>
+                <td>
+                    <div style="display:flex;gap:6px;">
+                        <a href="/enseignants/{{ e.id }}/fiche" class="btn btn-ghost btn-sm">📄 Fiche</a>
+                        <button class="btn btn-ghost btn-sm" onclick="openModal('modal-edit-{{ e.id }}')">✏️</button>
+                        {% if current_user and current_user['role'] == 'admin' %}
+                        <form method="post" action="/enseignants/{{ e.id }}/supprimer"
+                              onsubmit="return confirm('Supprimer cet enseignant et tous ses certificats ?')">
+                            <button class="btn btn-danger btn-sm">🗑️</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align:center;padding:48px;color:var(--gray-500);">
+                    Aucun enseignant enregistré.
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL AJOUTER -->
+<div class="modal-overlay" id="modal-add-ens">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>➕ Nouvel enseignant</h3>
+            <button class="modal-close" onclick="closeModal('modal-add-ens')">×</button>
+        </div>
+        <form method="post" action="/enseignants/ajouter">
+        <div class="modal-body">
+            <div class="form-grid form-grid-2">
+                <div class="form-group" style="grid-column:1/3;">
+                    <label>PPR (identifiant unique) *</label>
+                    <input name="ppr" placeholder="Ex: 123456" required>
+                </div>
+                <div class="form-group">
+                    <label>Nom *</label>
+                    <input name="nom" placeholder="NOM" required>
+                </div>
+                <div class="form-group">
+                    <label>Prénom *</label>
+                    <input name="prenom" placeholder="Prénom" required>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('modal-add-ens')">Annuler</button>
+            <button type="submit" class="btn btn-primary">✅ Enregistrer</button>
+        </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODALS MODIFIER -->
+{% for e in enseignants %}
+<div class="modal-overlay" id="modal-edit-{{ e.id }}">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✏️ Modifier — {{ e.prenom }} {{ e.nom }}</h3>
+            <button class="modal-close" onclick="closeModal('modal-edit-{{ e.id }}')">×</button>
+        </div>
+        <form method="post" action="/enseignants/{{ e.id }}/modifier">
+        <div class="modal-body">
+            <div class="form-grid form-grid-2">
+                <div class="form-group">
+                    <label>Nom *</label>
+                    <input name="nom" value="{{ e.nom }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Prénom *</label>
+                    <input name="prenom" value="{{ e.prenom }}" required>
+                </div>
+            </div>
+            <p style="font-size:12px;color:var(--gray-500);margin-top:14px;">
+                PPR : <strong style="font-family:monospace;">{{ e.ppr }}</strong> — non modifiable
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('modal-edit-{{ e.id }}')">Annuler</button>
+            <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+        </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

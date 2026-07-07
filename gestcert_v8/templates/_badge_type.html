@@ -1,0 +1,9 @@
+{% set type_map = {
+  'Certificat de maladie': ('badge-maladie','🏥'),
+  'Congé maternité': ('badge-maternite','👶'),
+  'Congé paternel': ('badge-paternel','👨‍👶'),
+  'Congé personnel': ('badge-personnel','🏖️'),
+  'Absence non justifiée': ('badge-absence','⚠️')
+} %}
+{% set cls, icon = type_map.get(c.type_certificat, ('badge-absence','❓')) %}
+<span class="badge {{ cls }}">{{ icon }} {{ c.type_certificat }}</span>
